@@ -1,0 +1,52 @@
+# docker-compose.yml
+# Configuración para orquestar servicios Docker
+
+version: '3.8'
+
+services:
+  app:
+    # Nombre del servicio
+    container_name: mi_proyecto_python
+    
+    # Construir desde el Dockerfile local
+    build:
+      context: .
+      dockerfile: Dockerfile
+    
+    # Reiniciar automáticamente si falla
+    restart: unless-stopped
+    
+    # Variables de entorno
+    environment:
+      - ENVIRONMENT=production
+      - DEBUG=False
+      - LOG_LEVEL=INFO
+    
+    # Archivo de variables de entorno
+    env_file:
+      - .env
+    
+    # Volúmenes para persistencia de datos
+    volumes:
+      # Código fuente (útil para desarrollo)
+      - ./src:/app/src:ro
+      # Logs persistentes
+      - ./logs:/app/logs
+      # Datos persistentes
+      - ./data:/app/data
+    
+    # Comando a ejecutar (sobrescribe CMD del Dockerfile)
+    # command: python run.py
+    
+    # Red personalizada
+    networks:
+      - app_network
+
+# Definir redes
+networks:
+  app_network:
+    driver: bridge
+
+# Definir volúmenes (si se necesitan volúmenes con nombre)
+# volumes:
+#   app_data:
